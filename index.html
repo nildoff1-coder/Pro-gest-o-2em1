@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProGestão - 2 em 1 (Obras & Finanças)</title>
+    <!-- Tailwind CSS para Design Responsivo Profissional -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome para Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 font-sans text-gray-800">
+
+    <!-- Topbar / Cabeçalho -->
+    <header class="bg-slate-800 text-white p-4 shadow-md sticky top-0 z-50 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-amber-500 text-2xl"></i>
+            <h1 class="text-xl font-bold tracking-wide">Pro<span class="text-amber-500">Gestão</span> <span class="text-xs bg-amber-500 text-slate-900 px-2 py-0.5 rounded ml-1 font-black">2 em 1</span></h1>
+        </div>
+        
+        <!-- Navegação por Abas (Tabs) -->
+        <nav class="flex bg-slate-700 p-1 rounded-xl">
+            <button onclick="mudarAba('obra')" id="btn-tab-obra" class="px-4 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 bg-slate-800 text-white shadow-sm">
+                <i class="fa-solid fa-helmet-safety text-amber-500"></i> Controle de Obra
+            </button>
+            <button onclick="mudarAba('financas')" id="btn-tab-financas" class="px-4 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 text-gray-300 hover:text-white">
+                <i class="fa-solid fa-wallet"></i> Finanças Pessoais
+            </button>
+        </nav>
+
+        <span class="text-sm bg-slate-700 px-3 py-1 rounded-full text-gray-300 hidden md:inline" id="data-atual"></span>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- ABA 1: CONTROLE DE OBRA (MANTIDO IDÊNTICO) -->
+    <!-- ================================================================= -->
+    <main id="conteudo-obra" class="p-4 max-w-7xl mx-auto space-y-6 block">
+
+        <!-- Linha de Resumos da Obra -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-500 flex justify-between items-center">
+                <div class="w-full">
+                    <div class="flex justify-between items-center w-full">
+                        <p class="text-xs text-gray-500 font-semibold uppercase">Orçamento Obra</p>
+                        <button onclick="editarOrcamento()" class="text-blue-500 hover:text-blue-700 text-xs font-medium bg-blue-50 px-2 py-0.5 rounded transition">
+                            <i class="fa-solid fa-pen text-[10px]"></i> Editar
+                        </button>
+                    </div>
+                    <p class="text-xl font-bold text-gray-800 mt-1" id="card-orçamento">R$ 0,00</p>
+                </div>
+            </div>
+            
+            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-red-500 flex justify-between items-center">
+                <div>
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Total Gasto (Obra)</p>
+                    <p class="text-xl font-bold text-red-600 mt-1" id="card-total-gasto">R$ 0,00</p>
+                </div>
+                <i class="fa-solid fa-credit-card text-red-500 text-2xl opacity-40"></i>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-green-500 flex justify-between items-center">
+                <div>
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Saldo da Obra</p>
+                    <p class="text-xl font-bold text-green-600 mt-1" id="card-saldo">R$ 0,00</p>
+                </div>
+                <i class="fa-solid fa-money-bill-trend-up text-green-500 text-2xl opacity-40"></i>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500 flex justify-between items-center">
+                <div>
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Total Mão de Obra</p>
+                    <p class="text-xl font-bold text-amber-600 mt-1" id="card-total-mo">R$ 0,00</p>
+                </div>
+                <i class="fa-solid fa-users text-amber-500 text-2xl opacity-40"></i>
+            </div>
+        </section>
+
+        <!-- Duas Colunas: Lançamentos da Obra -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Coluna 1: Materiais e Outros -->
+            <section class="bg-white p-4 rounded-xl shadow-sm space-y-4">
+                <div class="flex justify-between items-center border-b pb-2 border-gray-100">
+                    <h2 class="font-bold text-gray-700 flex items-center gap-2">
+                        <i class="fa-solid fa-dollar-sign text-emerald-600"></i> Fluxo de Caixa / Materiais e Outros
+                    </h2>
+                    <button onclick="abrirModalGasto()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition">
+                        + Lançar Gasto
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-50 text-gray-600 uppercase text-xs">
+                            <tr>
+                                <th class="p-3">Descrição</th>
+                                <th class="p-3">Categoria</th>
+                                <th class="p-3 text-right">Valor</th>
+                                <th class="p-3 text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-gastos" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Coluna 2: Mão de Obra -->
+            <section class="bg-white p-4 rounded-xl shadow-sm space-y-4">
+                <div class="flex justify-between items-center border-b pb-2 border-gray-100">
+                    <h2 class="font-bold text-gray-700 flex items-center gap-2">
+                        <i class="fa-solid fa-person-digging text-amber-600"></i> Pagamentos / Mão de Obra
+                    </h2>
+                    <button onclick="abrirModalMO()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition">
+                        + Lançar Mão de Obra
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-50 text-gray-600 uppercase text-xs">
+                            <tr>
+                                <th class="p-3">Profissional / Função</th>
+                                <th class="p-3">Referência</th>
+                                <th class="p-3 text-right">Valor</th>
+                                <th class="p-3 text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-mo" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+
+    <!-- ================================================================= -->
+    <!-- ABA 2: FINANÇAS PESSOAIS (ÁREA NOVA COMPLETA) -->
+    <!-- ================================================================= -->
+    <main id="conteudo-financas" class="p-4 max-w-7xl mx-auto space-y-6 hidden">
+        
+        <!-- Linha de Resumos das Finanças Pessoais -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-emerald-500 flex justify-between items-center">
+                <div>
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Total Entradas (Receitas)</p>
+                    <p class="text-xl font-bold text-emerald-600 mt-1" id="card-fin-entradas">R$ 0,00</p>
+                </div>
+                <i class="fa-solid fa-arrow-trend-up text-emerald-500 text-2xl opacity-40"></i>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-rose-500 flex justify-between items-center">
+                <div>
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Total Saídas (Despesas)</p>
+                    <p class="text-xl font-bold text-rose-600 mt-1" id="card-fin-saidas">R$ 0,00</p>
+                </div>
+                <i class="fa-solid fa-arrow-trend-down text-rose-500 text-2xl opacity-40"></i>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-slate-700 flex justify-between items-center">
+                <div>
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Saldo Pessoal Atual</p>
+                    <p class="text-xl font-bold text-gray-800 mt-1" id="card-fin-saldo">R$ 0,00</p>
+                </div>
+                <i class="fa-solid fa-scale-balanced text-slate-700 text-2xl opacity-40"></i>
+            </div>
+        </section>
+
+        <!-- Duas Colunas das Finanças -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Entradas de Dinheiro -->
+            <section class="bg-white p-4 rounded-xl shadow-sm space-y-4">
+                <div class="flex justify-between items-center border-b pb-2 border-gray-100">
+                    <h2 class="font-bold text-gray-700 flex items-center gap-2">
+                        <i class="fa-solid fa-money-bill-wave text-emerald-600"></i> Entradas / Faturamentos
+                    </h2>
+                    <button onclick="abrirModalFin(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition">
+                        + Nova Entrada
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-50 text-gray-600 uppercase text-xs">
+                            <tr>
+                                <th class="p-3">Origem / Descrição</th>
+                                <th class="p-3 text-right">Valor</th>
+                                <th class="p-3 text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-fin-entradas" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Despesas Diárias -->
+            <section class="bg-white p-4 rounded-xl shadow-sm space-y-4">
+                <div class="flex justify-between items-center border-b pb-2 border-gray-100">
+                    <h2 class="font-bold text-gray-700 flex items-center gap-2">
+                        <i class="fa-solid fa-basket-shopping text-rose-600"></i> Gastos e Contas Diárias
+                    </h2>
+                    <button onclick="abrirModalFin(false)" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition">
+                        + Lançar Gasto
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-50 text-gray-600 uppercase text-xs">
+                            <tr>
+                                <th class="p-3">Item / Serviço</th>
+                                <th class="p-3">Categoria</th>
+                                <th class="p-3 text-right">Valor</th>
+                                <th class="p-3 text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-fin-saidas" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- MODAIS DO SISTEMA -->
+    <!-- ================================================================= -->
+    
+    <!-- Modal Gasto Obra -->
+    <div id="modal-gasto" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center p-4 z-50">
+        <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <h3 class="text-lg font-bold text-gray-800">Lançar Novo Gasto na Obra</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">Descrição</label>
+                    <input type="text" id="gasto-desc" class="w-full border border-gray-300 p-2 rounded-lg text-sm focus:outline-slate-800" placeholder="Ex: Cimento, Tijolo...">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Categoria</label>
+                        <select id="gasto-cat" class="w-full border border-gray-300 p-2 rounded-lg text-sm focus:outline-slate-800">
+                            <option value="Material">Material</option>
+                            <option value="Equipamento">Equipamento</option>
+                            <option value="Administrativo">Administrativo</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Valor (R$)</label>
+                        <input type="number" id="gasto-valor" class="w-full border border-gray-300 p-2 rounded-lg text-sm focus:outline-slate-800" placeholder="0.00" step="0.01">
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="fecharModais()" class="bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2 rounded-lg text-sm font-medium">Cancelar</button>
+                <button onclick="salvarGasto()" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-medium">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Mão de Obra -->
+    <div id="modal-mo" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center p-4 z-50">
+        <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <h3 class="text-lg font-bold text-gray-800">Lançar Pagamento / Equipe</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">Profissional / Empresa</label>
+                    <input type="text" id="mo-prof" class="w-full border border-gray-300 p-2 rounded-lg text-sm focus:outline-slate-800" placeholder="Ex: Pedreiro Cláudio">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Referência / Etapa</label>
+                        <input type="text" id="mo-ref" class="w-full border border-gray-300 p-2 rounded-lg text-sm focus:outline-slate-800" placeholder="Ex: Reboco da Fachada">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Valor Pago (R$)</label>
+                        <input type="number" id="mo-valor" class="w-full border border-gray-300 p-2 rounded-lg text-sm focus:outline-slate-800" placeholder="0.00" step="0.01">
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="fecharModais()" class="bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2 rounded-lg text-sm font-medium">Cancelar</button>
+                <button onclick="salvarMO()" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-medium">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Finanças Pessoais (Entrada e Saída Compartilhado) -->
+    <div id="modal-financas" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center p-4 z-50">
+        <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <h3 class="text-lg font-bold text-gray-800" id="modal-fin-titulo">Lançamento Pessoal</h3>
+            <input type="hidden" id="fin-tipo-entrada">
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">Descrição / Nome do Item</label>
+                    <input type="text" id="fin-desc" class="w-full border border-gray-300 p-2 rounded-lg text-sm focus:outline-emerald-600" placeholder="Ex: Aluguel, Supermercado, Salário...">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div id="campo-categoria-fin">
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Categoria</label>
+                        <select id="fin-cat" class="w-full border border-gray-300 p-2 rounded-lg text-sm focus:outline-emerald-600">
+                            <option value="Supermercado">Supermercado</option>
+                            <option value="Carro / Transporte">Carro / Transporte</option>
+                            <option value="Aluguel / Moradia">Aluguel / Moradia</option>
+                            <option value="Gasolina / Combustível">Gasolina</option>
+                            <option value="Lazer">Lazer</option>
+                            <option value="Outros Gastos">Outros Gastos</option>
+                        </select>
+                    </div>
+                    <div id="campo-valor-fin">
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Valor (R$)</label>
+                        <input type="number" id="fin-valor" class="w-full border border-gray-300 p-2 rounded-lg text-sm focus:outline-emerald-600" placeholder="0.00" step="0.01">
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="fecharModais()" class="bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2 rounded-lg text-sm font-medium">Cancelar</button>
+                <button onclick="salvarFinancas()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium" id="btn-salvar-fin">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================================================================= -->
+    <!-- INTELIGÊNCIA JAVASCRIPT & ESTRUTURA UNIFICADA -->
+    <!-- ================================================================= -->
+    <script>
+        // Carrega ou inicializa o banco de dados centralizado 2 em 1
+        let AppMasterDados = JSON.parse(localStorage.getItem('AppMaster_2em1'));
+
+        if (!AppMasterDados) {
+            AppMasterDados = {
+                // Estrutura de Obras mantida
+                obra: {
+                    orcamentoTotal: 250000,
+                    gastos: [
+                        { id: 1, descricao: "Sapatas e vigas baldrame", categoria: "Material", valor: 14500 }
+                    ],
+                    maoDeObra: [
+                        { id: 2, profissional: "Mestre Carlos (Empreiteiro)", referencia: "1ª Parcela Fundação", valor: 8000 }
+                    ]
+                },
+                // Nova Estrutura de Finanças Pessoais
+                financas: {
+                    entradas: [
+                        { id: 3, descricao: "Faturamento de Serviços / Salário", valor: 12000 }
+                    ],
+                    saidas: [
+                        { id: 4, descricao: "Compras do Mês", categoria: "Supermercado", valor: 1250 },
+                        { id: 5, descricao: "Combustível Caminhonete", categoria: "Gasolina / Combustível", valor: 350 },
+                        { id: 6, descricao: "Parcela do Carro", categoria: "Carro / Transporte", valor: 2100 }
+                    ]
+                }
+            };
+            localStorage.setItem('AppMaster_2em1', JSON.stringify(AppMasterDados));
+        }
+
+        // Mostrar Data
+        document.getElementById('data-atual').innerText = new Date().toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+        // SISTEMA DE TROCA DE ABAS (TABS)
+        function mudarAba(aba) {
+            const tabObra = document.getElementById('conteudo-obra');
+            const tabFinancas = document.getElementById('conteudo-financas');
+            const btnObra = document.getElementById('btn-tab-obra');
+            const btnFinancas = document.getElementById('btn-tab-financas');
+
+            if (aba === 'obra') {
+                tabObra.classList.remove('hidden');
+                tabFinancas.classList.add('hidden');
+                btnObra.className = "px-4 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 bg-slate-800 text-white shadow-sm";
+                btnFinancas.className = "px-4 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 text-gray-300 hover:text-white";
+            } else {
+                tabObra.classList.add('hidden');
+                tabFinancas.classList.remove('hidden');
+                btnObra.className = "px-4 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 text-gray-300 hover:text-white";
+                btnFinancas.className = "px-4 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 bg-emerald-600 text-white shadow-sm";
+            }
+        }
+
+        function atualizarBanco() {
+            localStorage.setItem('AppMaster_2em1', JSON.stringify(AppMasterDados));
+            renderizarDashboard();
+        }
+
+        // OPERAÇÕES - SEÇÃO: CONTROLE DE OBRA
+        function editarOrcamento() {
+            const novoValorStr = prompt("Digite o novo valor do orçamento da obra:", AppMasterDados.obra.orcamentoTotal);
+            if (novoValorStr !== null) {
+                const novoValor = parseFloat(novoValorStr.replace(/[^0-9.]/g, ''));
+                if (!isNaN(novoValor) && novoValor >= 0) {
+                    AppMasterDados.obra.orcamentoTotal = novoValor;
+                    atualizarBanco();
+                }
+            }
+        }
+
+        function abrirModalGasto() { document.getElementById('modal-gasto').classList.remove('hidden'); }
+        function abrirModalMO() { document.getElementById('modal-mo').classList.remove('hidden'); }
+        
+        function salvarGasto() {
+            const desc = document.getElementById('gasto-desc').value;
+            const cat = document.getElementById('gasto-cat').value;
+            const valor = parseFloat(document.getElementById('gasto-valor').value);
+            if (!desc || isNaN(valor) || valor <= 0) return alert("Preencha corretamente.");
+            AppMasterDados.obra.gastos.push({ id: Date.now(), descricao: desc, categoria: cat, valor: valor });
+            atualizarBanco(); fecharModais();
+        }
+
+        function salvarMO() {
+            const prof = document.getElementById('mo-prof').value;
+            const ref = document.getElementById('mo-ref').value;
+            const valor = parseFloat(document.getElementById('mo-valor').value);
+            if (!prof || !ref || isNaN(valor) || valor <= 0) return alert("Preencha corretamente.");
+            AppMasterDados.obra.maoDeObra.push({ id: Date.now(), profissional: prof, referencia: ref, valor: valor });
+            atualizarBanco(); fecharModais();
+        }
+
+        function deletarGasto(id) { AppMasterDados.obra.gastos = AppMasterDados.obra.gastos.filter(g => g.id !== id); atualizarBanco(); }
+        function deletarMO(id) { AppMasterDados.obra.maoDeObra = AppMasterDados.obra.maoDeObra.filter(m => m.id !== id); atualizarBanco(); }
+
+
+        // OPERAÇÕES - SEÇÃO: FINANÇAS PESSOAIS
+        function abrirModalFin(ehEntrada) {
+            document.getElementById('modal-financas').classList.remove('hidden');
+            document.getElementById('fin-tipo-entrada').value = ehEntrada ? "sim" : "nao";
+            
+            const titulo = document.getElementById('modal-fin-titulo');
+            const campoCat = document.getElementById('campo-categoria-fin');
+            const btnSalvar = document.getElementById('btn-salvar-fin');
+
+            if (ehEntrada) {
+                titulo.innerText = "Lançar Nova Entrada / Receita";
+                campoCat.classList.add('hidden'); // Entradas não precisam das categorias de despesas
+                btnSalvar.className = "bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium";
+            } else {
+                titulo.innerText = "Lançar Novo Gasto Pessoal";
+                campoCat.classList.remove('hidden');
+                btnSalvar.className = "bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-lg text-sm font-medium";
+            }
+        }
+
+        function salvarFinancas() {
+            const ehEntrada = document.getElementById('fin-tipo-entrada').value === "sim";
+            const desc = document.getElementById('fin-desc').value;
+            const cat = document.getElementById('fin-cat').value;
+            const valor = parseFloat(document.getElementById('fin-valor').value);
+
+            if (!desc || isNaN(valor) || valor <= 0) return alert("Preencha os dados obrigatórios.");
+
+            if (ehEntrada) {
+                AppMasterDados.financas.entradas.push({ id: Date.now(), descricao: desc, valor: valor });
+            } else {
+                AppMasterDados.financas.saidas.push({ id: Date.now(), descricao: desc, categoria: cat, valor: valor });
+            }
+
+            atualizarBanco();
+            fecharModais();
+        }
+
+        function deletarFinEntrada(id) { AppMasterDados.financas.entradas = AppMasterDados.financas.entradas.filter(e => e.id !== id); atualizarBanco(); }
+        function deletarFinSaida(id) { AppMasterDados.financas.saidas = AppMasterDados.financas.saidas.filter(s => s.id !== id); atualizarBanco(); }
+
+        function fecharModais() {
+            document.getElementById('modal-gasto').classList.add('hidden');
+            document.getElementById('modal-mo').classList.add('hidden');
+            document.getElementById('modal-financas').classList.add('hidden');
+            // Limpa inputs
+            document.getElementById('gasto-desc').value = ''; document.getElementById('gasto-valor').value = '';
+            document.getElementById('mo-prof').value = ''; document.getElementById('mo-ref').value = ''; document.getElementById('mo-valor').value = '';
+            document.getElementById('fin-desc').value = ''; document.getElementById('fin-valor').value = '';
+        }
+
+
+        // RENDERIZAÇÃO GERAL COMPLETA (TELA DA OBRA + TELA DE FINANÇAS)
+        function renderizarDashboard() {
+            // --- CÁLCULOS ABA: OBRA ---
+            const orcamentoAtual = AppMasterDados.obra.orcamentoTotal;
+            document.getElementById('card-orçamento').innerText = orcamentoAtual.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+            const totalGastosGerais = AppMasterDados.obra.gastos.reduce((acc, curr) => acc + parseFloat(curr.valor), 0);
+            const totalMaoObra = AppMasterDados.obra.maoDeObra.reduce((acc, curr) => acc + parseFloat(curr.valor), 0);
+            const totalGastoGlobal = totalGastosGerais + totalMaoObra;
+            const saldoObra = orcamentoAtual - totalGastoGlobal;
+
+            document.getElementById('card-total-gasto').innerText = totalGastoGlobal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('card-saldo').innerText = saldoObra.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('card-total-mo').innerText = totalMaoObra.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            
+            document.getElementById('card-saldo').className = saldoObra < 0 ? "text-xl font-bold text-red-600 mt-1" : "text-xl font-bold text-green-600 mt-1";
+
+            // Montar Tabela Obras: Materiais
+            const listaGastosHTML = document.getElementById('lista-gastos');
+            listaGastosHTML.innerHTML = AppMasterDados.obra.gastos.length === 0 ? `<tr><td colspan="4" class="text-center p-4 text-gray-400">Nenhum registro.</td></tr>` : '';
+            AppMasterDados.obra.gastos.forEach(g => {
+                listaGastosHTML.innerHTML += `
+                    <tr class="hover:bg-gray-50 text-sm">
+                        <td class="p-3 font-medium">${g.descricao}</td>
+                        <td class="p-3"><span class="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-full">${g.categoria}</span></td>
+                        <td class="p-3 text-right font-bold">${parseFloat(g.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                        <td class="p-3 text-center"><button onclick="deletarGasto(${g.id})" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash-can"></i></button></td>
+                    </tr>`;
+            });
+
+            // Montar Tabela Obras: Mão de Obra
+            const listaMOHTML = document.getElementById('lista-mo');
+            listaMOHTML.innerHTML = AppMasterDados.obra.maoDeObra.length === 0 ? `<tr><td colspan="4" class="text-center p-4 text-gray-400">Nenhum registro.</td></tr>` : '';
+            AppMasterDados.obra.maoDeObra.forEach(m => {
+                listaMOHTML.innerHTML += `
+                    <tr class="hover:bg-gray-50 text-sm">
+                        <td class="p-3 font-medium">${m.profissional}</td>
+                        <td class="p-3 text-gray-500 text-xs">${m.referencia}</td>
+                        <td class="p-3 text-right font-bold">${parseFloat(m.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                        <td class="p-3 text-center"><button onclick="deletarMO(${m.id})" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash-can"></i></button></td>
+                    </tr>`;
+            });
+
+
+            // --- CÁLCULOS ABA: FINANÇAS PESSOAIS ---
+            const totalFinEntradas = AppMasterDados.financas.entradas.reduce((acc, curr) => acc + parseFloat(curr.valor), 0);
+            const totalFinSaidas = AppMasterDados.financas.saidas.reduce((acc, curr) => acc + parseFloat(curr.valor), 0);
+            const saldoPessoal = totalFinEntradas - totalFinSaidas;
+
+            document.getElementById('card-fin-entradas').innerText = totalFinEntradas.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('card-fin-saidas').innerText = totalFinSaidas.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('card-fin-saldo').innerText = saldoPessoal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            
+            document.getElementById('card-fin-saldo').className = saldoPessoal < 0 ? "text-xl font-bold text-rose-600 mt-1" : "text-xl font-bold text-emerald-600 mt-1";
+
+            // Montar Tabela Finanças: Entradas
+            const listaFinEntradasHTML = document.getElementById('lista-fin-entradas');
+            listaFinEntradasHTML.innerHTML = AppMasterDados.financas.entradas.length === 0 ? `<tr><td colspan="3" class="text-center p-4 text-gray-400">Nenhuma entrada faturada.</td></tr>` : '';
+            AppMasterDados.financas.entradas.forEach(e => {
+                listaFinEntradasHTML.innerHTML += `
+                    <tr class="hover:bg-gray-50 text-sm">
+                        <td class="p-3 font-medium text-gray-700">${e.descricao}</td>
+                        <td class="p-3 text-right font-bold text-emerald-600">${parseFloat(e.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                        <td class="p-3 text-center"><button onclick="deletarFinEntrada(${e.id})" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash-can"></i></button></td>
+                    </tr>`;
+            });
+
+            // Montar Tabela Finanças: Saídas
+            const listaFinSaidasHTML = document.getElementById('lista-fin-saidas');
+            listaFinSaidasHTML.innerHTML = AppMasterDados.financas.saidas.length === 0 ? `<tr><td colspan="4" class="text-center p-4 text-gray-400">Nenhum gasto pessoal lançado.</td></tr>` : '';
+            AppMasterDados.financas.saidas.forEach(s => {
+                listaFinSaidasHTML.innerHTML += `
+                    <tr class="hover:bg-gray-50 text-sm">
+                        <td class="p-3 font-medium text-gray-700">${s.descricao}</td>
+                        <td class="p-3"><span class="bg-rose-50 text-rose-600 text-xs px-2 py-0.5 rounded-full font-medium">${s.categoria}</span></td>
+                        <td class="p-3 text-right font-bold text-gray-900">${parseFloat(s.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                        <td class="p-3 text-center"><button onclick="deletarFinSaida(${s.id})" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash-can"></i></button></td>
+                    </tr>`;
+            });
+        }
+
+        window.onload = renderizarDashboard;
+    </script>
+</body>
+</html>
